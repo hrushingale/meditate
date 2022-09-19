@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "349771322019",
+    "project_id": "meditation-e352c",
+    "storage_bucket": "meditation-e352c.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:349771322019:android:04e2abb98aa1c14affe516",
+        "android_client_info": {
+          "package_name": "com.example.meditation"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "349771322019-0rs0k1dbjnm5fig7v1926v4vm126818i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpSpVDXFWeZj411OaPmXqzsMf8i77S7eQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "349771322019-0rs0k1dbjnm5fig7v1926v4vm126818i.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "349771322019-t7s2cdn9joc1pg2t1t6u4bhg7k8k3i90.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.meditation"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
