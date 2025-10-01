@@ -6,7 +6,7 @@ import 'package:meditation/main.dart';
 import 'package:meditation/model/DayCards.dart';
 import 'package:meditation/screens/MeditationHabitScreen.dart';
 
-import '../screens/OneOffMeditation.dart';
+import '../screens/MeditationSelection.dart';
 
 class CustomFloatingButton extends StatefulWidget {
 
@@ -102,7 +102,7 @@ class _CustomFloatingButtonState extends State<CustomFloatingButton> with Single
           duration: Duration(milliseconds: 500),
           child: Transform(
               transform: Matrix4.translationValues(
-                0.0,
+                -21,
                 _translateButton.value * 1,
                 0.0,
               ),
@@ -110,12 +110,16 @@ class _CustomFloatingButtonState extends State<CustomFloatingButton> with Single
         ),
         FloatingActionButton(
 
-          backgroundColor: HexColor("#DF8D2E"),
-          foregroundColor: HexColor("#474747"),
+          backgroundColor: HexColor("#0F0E0E"),
+          foregroundColor: HexColor("#DF8D2E"),
 
           onPressed: animate,
           tooltip: 'Toggle',
           child: isOpened?Icon(Icons.close):Icon(Icons.add),
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: HexColor("#DF8D2E"),width: 1),
+            borderRadius: BorderRadius.circular(100)
+          ),
 
         ),
       ],
@@ -123,10 +127,10 @@ class _CustomFloatingButtonState extends State<CustomFloatingButton> with Single
   }
   Widget floatingButtonMenu()=>Container(
     width: MediaQuery.of(context).size.width*0.65,
-    height: MediaQuery.of(context).size.height*0.2,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(10),
-      color: HexColor("#DF8D2E"),
+      border: Border.all(color: HexColor("#DF8D2E")),
+      color: HexColor("#161719"),
     ),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -144,31 +148,41 @@ class _CustomFloatingButtonState extends State<CustomFloatingButton> with Single
                   builder: (context) {
 
                 print("tapped");
-                return const OneOffMeditation();
+                return MeditationSelection(type: 'one-off',);
               });
 
             },
             child: menuElement("images/add_meditation/oneoff.svg","One-off meditation")
         ),
-        Divider(color: HexColor("#DADADA"),thickness: 1,indent: MediaQuery.of(context).size.width*0.1),
+        Divider(color: HexColor("#DF8D2E"),thickness: 1),
         GestureDetector(
 
             onTap: (){
               setState(() {
                 isOpened=false;
               });
-              showModalBottomSheet<dynamic>(
-                isScrollControlled: true,
+
+              showModalBottomSheet(
                   backgroundColor: Colors.transparent,
 
                   context: context,
                   builder: (context) {
 
+                    print("tapped");
+                    return MeditationSelection(type: 'habit',);
+                  });
 
-                print("tapped");
-                return Wrap(children: [
-                  MeditationHabitScreen(durationStream: durationController.stream, dayCards: dayCards, editFlag: false,oneOff: false,)]);
-              });
+              // showModalBottomSheet<dynamic>(
+              //   isScrollControlled: true,
+              //     backgroundColor: Colors.transparent,
+              //
+              //     context: context,
+              //     builder: (context) {
+              //
+              //   print("tapped");
+              //   return Wrap(children: [
+              //     MeditationHabitScreen(durationStream: durationController.stream, dayCards: dayCards, editFlag: false,oneOff: false,)]);
+              // });
 
 
             },
@@ -189,7 +203,7 @@ class _CustomFloatingButtonState extends State<CustomFloatingButton> with Single
 
           fontWeight: FontWeight.w600,
           fontSize: 14,
-          color: HexColor("#12121E")
+          color: HexColor("#DF8D2E")
       ),
 
     ),

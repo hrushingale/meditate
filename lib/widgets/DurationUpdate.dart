@@ -32,8 +32,8 @@ class _DurationUpdateState extends State<DurationUpdate> {
         alignment: Alignment.center,
         children:[
           Container(
-            width: MediaQuery.of(context).size.width*0.8,
-            height: MediaQuery.of(context).size.height*0.4,
+            width: MediaQuery.of(context).size.width*0.65,
+            height: MediaQuery.of(context).size.height*0.3,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               color: HexColor("#272A2F"),
@@ -42,42 +42,47 @@ class _DurationUpdateState extends State<DurationUpdate> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Text("Select your break duration",style: GoogleFonts.inter(fontSize: 14,fontWeight: FontWeight.w500,color: HexColor("#DADADA"),textStyle: const TextStyle(decoration: TextDecoration.none)),),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    NumberPicker(
 
-                ),
-                NumberPicker(
-                  textMapper: durationMapper,
+                      value: duration,
+                      textStyle: GoogleFonts.inter(
+                          fontSize: 15,color: HexColor("#DADADA"),fontWeight: FontWeight.w600,
+                          textStyle: const TextStyle(
+                              decoration: TextDecoration.none
+                          )
+                      ),
+                      selectedTextStyle:GoogleFonts.inter(
+                          fontSize: 20,color: HexColor("#DF8D2E"),fontWeight: FontWeight.bold,
+                          textStyle: const TextStyle(
+                              decoration: TextDecoration.none
+                          )
+                      ) ,
+                      zeroPad: true,
+                      itemCount: 3,
+                      minValue: 0,
+                      maxValue: 60,
+                      step: 1,
 
-                  value: duration,
-                  textStyle: GoogleFonts.inter(
-                      fontSize: 15,color: HexColor("#DADADA"),fontWeight: FontWeight.w600,
-                      textStyle: const TextStyle(
-                          decoration: TextDecoration.none
-                      )
-                  ),
-                  selectedTextStyle:GoogleFonts.inter(
-                      fontSize: 20,color: Colors.blue,fontWeight: FontWeight.bold,
-                      textStyle: const TextStyle(
-                          decoration: TextDecoration.none
-                      )
-                  ) ,
-                  zeroPad: true,
-                  itemCount: 3,
-                  minValue: 0,
-                  maxValue: 60,
-                  step: 1,
+                      haptics: true,
+                      onChanged: (value) {
+                        setState(() {
+                          duration = value;
 
-                  haptics: true,
-                  onChanged: (value) {
-                    setState(() {
-                      duration = value;
+                        });
 
-                    });
-
-                    durationController.add(value);
-                  },
+                        durationController.add(value);
+                      },
+                    ),
+                    Text(" Mins",style: GoogleFonts.inter(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: HexColor("#DF8D2E")
+                      
+                    ),)
+                  ],
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -85,7 +90,7 @@ class _DurationUpdateState extends State<DurationUpdate> {
                     TextButton(onPressed: (){Navigator.pop(context);}, child: Text("Cancel",style: GoogleFonts.inter(fontSize: 14,fontWeight: FontWeight.w600,color: HexColor("#DADADA")),)),
                     TextButton(onPressed: (){
                       Navigator.pop(context);
-                    }, child: Text("OK",style: GoogleFonts.inter(fontSize: 14,fontWeight: FontWeight.w600,color: HexColor("#478FE3")),)),
+                    }, child: Text("OK",style: GoogleFonts.inter(fontSize: 14,fontWeight: FontWeight.w600,color: HexColor("#DF8D2E")),)),
 
                   ],
                 )

@@ -16,6 +16,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:meditation/screens/WakeUpScreen.dart';
 import 'firebase_options.dart';
 import 'BottomNav.dart';
+import 'model/SleepScheduleData.dart';
 import 'screens/HomeScreen.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -28,7 +29,10 @@ Future<void> main() async {
   );
   await Hive.initFlutter();
   Hive.registerAdapter(DayCardsAdapter());
+  Hive.registerAdapter(SleepScheduleDataAdapter());
+
   await Hive.openBox<DayCards>('daycards');
+  await Hive.openBox<SleepScheduleData>('sleep-schedule-data');
 
 
   await JustAudioBackground.init(
@@ -37,9 +41,6 @@ Future<void> main() async {
     androidNotificationChannelName: 'Audio playback',
 
     androidNotificationOngoing: true,
-
-
-
 
   );
   await Future.delayed(Duration(milliseconds: 2000));
@@ -59,10 +60,13 @@ StreamController<DateTime> dateController=StreamController<DateTime>.broadcast()
 StreamController<int> planController=StreamController<int>.broadcast();
 StreamController<DateTime> endDateController=StreamController<DateTime>.broadcast();
 StreamController<List<String>> weeklyListController=StreamController<List<String>>.broadcast();
-StreamController<List<DayCards>> dayCardsController=StreamController<List<DayCards>>.broadcast();
+StreamController<int> imageLoadController=StreamController<int>.broadcast();
 StreamController<int> occurrenceController=StreamController<int>.broadcast();
 StreamController<int> endsController=StreamController<int>.broadcast();
 
+StreamController<int> refreshController=StreamController<int>.broadcast();
+
+StreamController<List<DayCards>> dayCardsController=StreamController<List<DayCards>>.broadcast();
 
 
 class MyApp extends StatelessWidget {
@@ -96,37 +100,85 @@ final timePickerTheme= TimePickerThemeData(
     dayPeriodColor: Colors.transparent,
     dayPeriodTextColor: MaterialStateColor.resolveWith((states) => states.contains(MaterialState.selected)?HexColor("#DF8D2E"):HexColor("#DADADA")),
     entryModeIconColor: HexColor("#DADADA"),
+    hourMinuteTextStyle: TextStyle(
+        color: Colors.white
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      helperStyle: TextStyle(
+        color: Colors.white
+      ),
+      floatingLabelStyle: TextStyle(
+          color: Colors.white
+      ),
+      labelStyle: TextStyle(
+          color: Colors.white
+      ),
+      hintStyle: TextStyle(
+          color: Colors.white
+      ),
+
+
+    ),
     helpTextStyle: GoogleFonts.inter(
         color: HexColor("#DADADA"),
       fontSize: 16,
       fontWeight: FontWeight.w600
     ),
-  dayPeriodTextStyle: GoogleFonts.roboto(
-    fontSize: 16,
 
-  ),
 
-  
+
 
 
 
 
 );
+  final theme = ThemeData.light().copyWith(
+
+      timePickerTheme: TimePickerThemeData(
+        helpTextStyle: GoogleFonts.inter(
+          fontSize: 20
+        ),
+          backgroundColor: HexColor("#191927"),
+          dayPeriodBorderSide: BorderSide(color: Colors.transparent),
+          dayPeriodTextColor: MaterialStateColor.resolveWith((states) =>
+          states.contains(MaterialState.selected)
+              ? HexColor("#DF8D2E")
+              : HexColor("#DADADA")),
+          dayPeriodColor: Colors.transparent,
+          hourMinuteColor: Colors.transparent,
+
+          hourMinuteTextColor: MaterialStateColor.resolveWith((states) =>
+          states.contains(MaterialState.selected)
+              ? HexColor("#DF8D2E")
+              : HexColor("#DADADA")),
+          dialHandColor: HexColor("#DF8D2E"),
+          dialBackgroundColor: HexColor("#4F4F4F"),
+          dialTextColor: MaterialStateColor.resolveWith((states) =>
+          states.contains(MaterialState.selected)
+              ? HexColor("#474747")
+              : HexColor("#DADADA")),
+          entryModeIconColor: HexColor("#DF8D2E")
+      ),
+
+      textTheme: TextTheme(
+        overline: TextStyle(
+          color: HexColor("#DADADA"),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+          style: ButtonStyle(
+            // backgroundColor: MaterialStateColor.resolveWith((states) => Colors.black),
+            foregroundColor: MaterialStateColor.resolveWith((states) => HexColor("#DF8D2E")),
+          )));
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Meditation',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        timePickerTheme: timePickerTheme,
-        textButtonTheme: TextButtonThemeData(
-          style: ButtonStyle(foregroundColor: MaterialStateColor.resolveWith((states) => HexColor("#DF8D2E")))
-        )
-
-
-
-      ),
+      theme: theme,
+      // theme: ThemeData(
+      //   timePickerTheme: timePickerTheme
+      // ),
       initialRoute: OnboardingScreen.route,
       onGenerateRoute: (settings) {
         switch (settings.name) {
@@ -141,7 +193,7 @@ final timePickerTheme= TimePickerThemeData(
 
           case PreSelectMeditationScreen.route:
             return MaterialPageRoute(
-                builder: (context)=>const PreSelectMeditationScreen()
+                builder: (context)=>PreSelectMeditationScreen(type: 'one-off',)
             );
 
           case TimeScreen.route:
@@ -162,7 +214,7 @@ final timePickerTheme= TimePickerThemeData(
 
           case BottomNav.route:
             return MaterialPageRoute(
-              builder: (context) => BottomNav(),
+              builder: (context) => BottomNav(dateStream: dateController.stream,),
             );
 
           case SettingsScreen.route:
@@ -172,7 +224,7 @@ final timePickerTheme= TimePickerThemeData(
 
           case MeditationPlaylistScreen.route:
             return MaterialPageRoute(
-                builder: (context)=>const MeditationPlaylistScreen()
+                builder: (context)=>MeditationPlaylistScreen(refreshStream: refreshController.stream,)
             );
 
 

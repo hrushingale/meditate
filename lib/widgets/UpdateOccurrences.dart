@@ -52,12 +52,21 @@ class _UpdateOccurrencesState extends State<UpdateOccurrences> {
               color: HexColor("#222222"),
               child: TextField(
                 autofocus: true,
+                cursorColor: HexColor("#DF8D2E"),
+                decoration: InputDecoration(
+                  enabledBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: HexColor("#DF8D2E")),
+                  ),
+                  focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: HexColor("#DF8D2E")),
+                  ),
+                ),
 
                 controller: textEditingController,
                 textAlign: TextAlign.center,
                 keyboardType: TextInputType.number,
                 style: GoogleFonts.inter(
-                  color: HexColor("#478FE3"),
+                  color: HexColor("#DF8D2E"),
                   fontSize: 48,
                   fontWeight: FontWeight.w600,
 
@@ -78,7 +87,7 @@ class _UpdateOccurrencesState extends State<UpdateOccurrences> {
                         },
                         child: Text("Continue",style: GoogleFonts.inter(textStyle: const TextStyle(fontSize: 18,color: Colors.white,fontWeight: FontWeight.bold)),),
                         style: ElevatedButton.styleFrom(
-                            primary: HexColor("#005EA3"),
+                            primary: HexColor("#DF8D2E"),
 
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(5)

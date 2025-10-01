@@ -207,7 +207,7 @@ class _SelectMeditationState extends State<SelectMeditation> {
                                           selected=item;
                                         });
                                       },
-                                      child: BuildMusicPlaylist(music: item, tapped: item.tapped,)
+                                      child: BuildMusicPlaylist(music: item, tapped: item.tapped, showFav: false,)
                                   );
 
                                 }).toList(),

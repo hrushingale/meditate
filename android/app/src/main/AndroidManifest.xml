@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
    <application
-        android:label="meditate"
+        android:label="Meditate"
         android:name="${applicationName}"
        android:icon="@mipmap/ic_launcher">
 
@@ -54,4 +54,14 @@
            android:name="flutterEmbedding"
            android:value="2" />
    </application>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="*/*" />
+        </intent>
+    </queries>
 </manifest>

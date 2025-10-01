@@ -121,7 +121,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   Future<void> addToDB() async {
-
     final box=Boxes.getDailyData();
 
 
@@ -144,6 +143,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
 
     box.add(addData);
+
+
+
+
 
   }
 
@@ -188,12 +191,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                     IconButton(
                         onPressed: (){
-                          setState(() {
+                          // setState(() {
+                          //
+                          //   heartTapped=!heartTapped;
+                          //
+                          //
+                          // });
 
-                            heartTapped=!heartTapped;
-
-
-                          });
 
                           final box=Boxes.getDailyData();
                           if(box.values.contains(widget.dayCards)){
@@ -208,11 +212,27 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
                           }
 
+                          // if(widget.dayCards.fav){
+                          //   final box=Boxes.getFavMusic();
+                          //   final element=box.values.where((element) => element.title==widget.dayCards.title);
+                          //
+                          // }
+                          // widget.dayCards.fav=!widget.dayCards.fav;
+                          // widget.dayCards.save();
+                          // final box=Boxes.getFavMusic();
+                          // MusicFav musicFav=MusicFav()
+                          // ..title=widget.dayCards.title
+                          // ..tapped=widget.dayCards.tapped
+                          // ..img=widget.dayCards.image
+                          // ..url=widget.dayCards.url;
+                          //
+                          // box.add(musicFav);
+
                         },
                         icon: SvgPicture.asset(
                           "images/playerscreen/heart.svg",
 
-                          color: (heartTapped)?HexColor("#F01E1E"):Colors.white,
+                          color: (widget.dayCards.fav)?HexColor("#F01E1E"):Colors.white,
                         )
 
                     )

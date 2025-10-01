@@ -11,6 +11,7 @@ import 'package:meditation/widgets/homescreen_calendar.dart';
 
 
 class HomeScreen extends StatefulWidget {
+
   static const route='/homescreen';
 
   HomeScreen({Key? key}) : super(key: key);
@@ -28,6 +29,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     // TODO: implement initState
     super.initState();
     dateController.add(DateTime.now());
+
+
 
 
   NotificationApi.init(initScheduled: true);
@@ -55,8 +58,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   void onClickedNotification(String? payload){
-    Navigator.of(context).push(MaterialPageRoute(builder: (context)=>BottomNav()));
+    Navigator.of(context).push(MaterialPageRoute(builder: (context)=>BottomNav(dateStream: dateController.stream,)));
   }
+
+
 
 
 
@@ -65,27 +70,60 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     return SafeArea(
       child: Scaffold(
         backgroundColor: HexColor("#191927"),
-        floatingActionButton: CustomFloatingButton(),
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).size.height*0.1),
+          child: Stack(
+
+              children:[
+
+                CustomFloatingButton()
+              ]
+
+          ),
+        ),
 
         body: Stack(
 
           children: [
-            Align(
+            Positioned(
+              left: MediaQuery.of(context).size.width*0.47,
+              top: MediaQuery.of(context).size.height*0.58,
+              child: Container(
 
-                alignment: Alignment.bottomCenter,
-                child: SingleChildScrollView(
-                  physics: BouncingScrollPhysics(),
-                    child: Padding(
-                      padding: EdgeInsets.only(top: MediaQuery.of(context).size.height*0.15),
-                      child: StartYourDay(
 
-                        dateStream: dateController.stream, dayCardsStream: dayCardsController.stream,),
-                    ))
+                width: MediaQuery.of(context).size.width*0.8,
+                height: MediaQuery.of(context).size.height*0.4,
+                decoration: BoxDecoration(
+                    gradient: RadialGradient(
+
+                        colors: [
+                          HexColor("#D16835").withOpacity(0.5),
+
+                          HexColor("#D16835").withOpacity(0),
+                        ]
+                    )
+                ),
+
+
+
+
+
+
+              ),
             ),
+
+
+            SingleChildScrollView(
+              physics: BouncingScrollPhysics(),
+                child: Padding(
+                  padding: EdgeInsets.only(top: MediaQuery.of(context).size.height*0.13),
+                  child: StartYourDay(
+
+                    dateStream: dateController.stream, dayCardsStream: dayCardsController.stream,),
+                )),
             Column(
               children: [
                 HomeScreenCalendar(),
-                SvgPicture.asset("images/homescreen/coverphoto.svg",alignment: Alignment.topCenter,),
               ],
             ),
           ],

@@ -5,14 +5,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hexcolor/hexcolor.dart';
 import 'package:meditation/BottomNav.dart';
 import 'package:meditation/model/DayCards.dart';
+import 'package:table_calendar/table_calendar.dart';
 
+import '../main.dart';
 import '../model/Boxes.dart';
+import '../screens/MeditationMoreOptionsScreen.dart';
 
 class PreSelectModalSheet extends StatefulWidget {
 
   DayCards musicPlaylist;
   Stream<DateTime> dateStream;
-  PreSelectModalSheet({Key? key,required this.musicPlaylist,required this.dateStream}) : super(key: key);
+  String type;
+  PreSelectModalSheet({Key? key,required this.musicPlaylist,required this.dateStream,required this.type}) : super(key: key);
 
   @override
   _PreSelectModalSheetState createState() => _PreSelectModalSheetState();
@@ -27,34 +31,25 @@ class _PreSelectModalSheetState extends State<PreSelectModalSheet> {
   Future<void> addToDB() async{
 
 
-    final addData=DayCards()
-      ..dateTime=today
-      ..title=widget.musicPlaylist.title
-      ..timeOfDay=selectedTime.toString()
-      ..hour=selectedTime.hour
-      ..minutes=selectedTime.minute
-      ..tapped=false
-      ..notes=notes.text
-      ..image="https://firebasestorage.googleapis.com/v0/b/meditation-e352c.appspot.com/o/images%2Fcover.png?alt=media&token=26899eb5-03e5-4b5f-8e65-ef93f7294df5"
-      ..time=widget.musicPlaylist.time
-      ..url=widget.musicPlaylist.url
-      ..startDate=DateTime.now()
-      ..endDate=DateTime(2030,12,31)
-      ..type="daily"
-      ..weekly=[];
 
-
-    final dayCardsBox=Boxes.getDailyData();
-    dayCardsBox.add(addData);
 
   }
+  TimeOfDay? todaySleep,todayWakeUp;
 
+  void getTime(){
+    final box=Boxes.getSleepSchedule();
+    final element=box.values.singleWhere((element) => isSameDay(element.dateTime, DateTime.now()));
+    todaySleep=TimeOfDay(hour: element.sleepHour, minute: element.sleepMin);
+    todayWakeUp=TimeOfDay(hour: element.wakeUpHour, minute: element.wakeUpMin);
+    print("today sleep:"+todaySleep.toString());
+    print("today sleep:"+todayWakeUp.toString());
 
-
+  }
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    getTime();
     widget.dateStream.listen((event) {
       setDate(event);
     });
@@ -138,25 +133,42 @@ class _PreSelectModalSheetState extends State<PreSelectModalSheet> {
                   color: HexColor("#DADADA")
               ),
               onTap: ()async{
-                selectedTime = (await showTimePicker(
-                    context: context,
-                    initialTime: TimeOfDay.now(),
-                    builder: (context,child){
-                      return Theme(
-                        data: ThemeData.dark().copyWith(
-                          colorScheme: ColorScheme.dark(
-                            primary: HexColor("#478FE3"),
-                          ),
-                          // button colors
-                          buttonTheme: ButtonThemeData(
-                              colorScheme: ColorScheme.dark()
-                          ),
-                        ),
-                        child: child!,
-                      );
-                    }
-                ))!;
-                print(selectedTime);
+                TimeOfDay? newTime = (
+                    await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.now(),
+
+                    )
+
+                );
+
+                if(newTime!=null){
+                  DateTime today=DateTime.now();
+                  DateTime wakeUp=DateTime(today.year,today.month,today.day,todayWakeUp!.hour,todayWakeUp!.minute);
+                  DateTime sleep=DateTime(today.year,today.month,today.day,todaySleep!.hour,todaySleep!.minute);
+                  DateTime newTimeDate=DateTime(today.year,today.month,today.day,newTime!.hour,newTime!.minute);
+                  if(newTimeDate.isBefore(sleep)&&newTimeDate.isAfter(wakeUp)){
+
+                    selectedTime=newTime;
+
+                    print(selectedTime);
+                  }
+                  else{
+                    Fluttertoast.showToast(
+                        msg: "Time has to be between sleep and wakeup time!",
+                        toastLength: Toast.LENGTH_LONG,
+                        gravity: ToastGravity.BOTTOM,
+                        timeInSecForIosWeb: 1,
+                        backgroundColor: Colors.black12,
+                        textColor: HexColor("#DADADA"),
+                        fontSize: 16.0
+                    );
+                  }
+
+                }
+                else{
+                  print("null Time");
+                }
                 setState(() {
                   final localizations = MaterialLocalizations.of(context);
                   final formattedTimeOfDay = localizations.formatTimeOfDay(selectedTime);
@@ -242,19 +254,71 @@ class _PreSelectModalSheetState extends State<PreSelectModalSheet> {
             height: 48,
             child: ElevatedButton(
               onPressed: (){
+                final addData=DayCards()
+                  ..dateTime=today
+                  ..title=widget.musicPlaylist.title
+                  ..timeOfDay=selectedTime.toString()
+                  ..hour=selectedTime.hour
+                  ..minutes=selectedTime.minute
+                  ..tapped=false
+                  ..notes=notes.text
+                  ..image="https://firebasestorage.googleapis.com/v0/b/meditation-e352c.appspot.com/o/images%2Fcover.png?alt=media&token=26899eb5-03e5-4b5f-8e65-ef93f7294df5"
+                  ..time=widget.musicPlaylist.time
+                  ..url=widget.musicPlaylist.url
+                  ..startDate=DateTime.now()
+                  ..endDate=DateTime(2030,12,31)
+                  ..type="daily"
+                  ..weekly=[];
 
 
-                addToDB();
-                Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
-                Fluttertoast.showToast(
-                    msg: "Meditation Added",
-                    toastLength: Toast.LENGTH_SHORT,
-                    gravity: ToastGravity.BOTTOM,
-                    timeInSecForIosWeb: 1,
-                    backgroundColor: Colors.black12,
-                    textColor: HexColor("#DADADA"),
-                    fontSize: 16.0
-                );
+
+                if(widget.type=="one-off"){
+                  final dayCardsBox=Boxes.getDailyData();
+                  dayCardsBox.add(addData);
+                  Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
+                  Fluttertoast.showToast(
+                      msg: "Meditation Added",
+                      toastLength: Toast.LENGTH_SHORT,
+                      gravity: ToastGravity.BOTTOM,
+                      timeInSecForIosWeb: 1,
+                      backgroundColor: Colors.black12,
+                      textColor: HexColor("#DADADA"),
+                      fontSize: 16.0
+                  );
+                }
+                else{
+                  final dayCardsBox=Boxes.getDailyData();
+                  dayCardsBox.add(addData);
+
+                  Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
+
+                  showModalBottomSheet<dynamic>(
+                      backgroundColor: Colors.transparent,
+
+
+                      isScrollControlled: true,
+
+                      context: context,
+                      builder: (context)=>Wrap(
+                        children: [
+                          MeditationMoreOptionsScreen(
+                            planStream: planController.stream,
+
+
+                            dayCards: addData,
+                            weeklyStream: weeklyListController.stream, endDateStream: endDateController.stream, title: addData.title, occurrenceStream: occurrenceController.stream,
+                            endsStream: endsController.stream,
+                          )
+                        ],
+                      )
+
+                  );
+
+
+                }
+
+
+
 
 
               },

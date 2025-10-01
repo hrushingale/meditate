@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../model/Boxes.dart';
 import '../model/DayCards.dart';
+import '../model/SleepScheduleData.dart';
 
 
 class TimeScreen extends StatefulWidget {
@@ -44,6 +45,8 @@ class _TimeScreenState extends State<TimeScreen> {
     box.put(key,value);
     // box.close();
 
+    print("$key:"+value.toString()+"added in db");
+
 
 
   }
@@ -76,7 +79,6 @@ class _TimeScreenState extends State<TimeScreen> {
       ..hour=wakeUpTime.hour+5
       ..minutes=wakeUpTime.minute+5
       ..notes=""
-
       ..url="https://firebasestorage.googleapis.com/v0/b/meditation-e352c.appspot.com/o/Calm%2Fmid_day_meditation.mp3?alt=media&token=39502cfc-8098-46fb-8f83-1266ce547749"
       ..startDate=DateTime.now()
       ..endDate=DateTime(2030,12,31)
@@ -102,12 +104,80 @@ class _TimeScreenState extends State<TimeScreen> {
     final dayCardsBox=Boxes.getDailyData();
 
     dayCardsBox.add(card);
-    dayCardsBox.add(card1);    dayCardsBox.add(card2);
+    dayCardsBox.add(card1);
+    dayCardsBox.add(card2);
 
     sharedPrefs();
+    addSleepSchedule(DateTime.now());
+    // Navigator.pushNamed(context, BottomNav.route);
     Navigator.pushNamedAndRemoveUntil(context, BottomNav.route, (route) => false);
   }
+  TimeOfDay timeDiff(TimeOfDay one, TimeOfDay two) {
+    var minutes = (one.hour * 60 + one.minute) - (two.hour * 60 + two.minute);
 
+    if (minutes < 0) {
+      minutes = (24 * 60) + minutes;
+    }
+
+    return TimeOfDay(hour: (minutes ~/ 60), minute: minutes % 60);
+  }
+  void addSleepSchedule(DateTime chosenDate) async {
+    final timeBox = await Hive.openBox('userDetails');
+    TimeOfDay? generalSleepTime,generalWakeUpTime;
+
+
+    generalSleepTime = TimeOfDay(
+        hour: timeBox.get('sleepHour'), minute: timeBox.get('sleepMinute'));
+    generalWakeUpTime = TimeOfDay(
+        hour: timeBox.get('wakeUpHour'), minute: timeBox.get('wakeUpMinute'));
+
+    print("fetch sleep time:" + generalSleepTime.toString());
+    print("fetch wake up time:" + generalWakeUpTime.toString());
+
+    final box = Boxes.getSleepSchedule();
+    final key = "${chosenDate.day}-${chosenDate.month}-${chosenDate.year}";
+
+    final SleepScheduleData scheduleData = SleepScheduleData()
+      ..dateTime = chosenDate
+      ..sleepHour = generalSleepTime.hour
+      ..sleepMin = generalSleepTime.minute
+      ..wakeUpHour = generalWakeUpTime.hour
+      ..wakeUpMin = generalWakeUpTime.minute
+      ..diffHour = timeDiff(
+          TimeOfDay(
+              hour: generalWakeUpTime.hour,
+              minute: generalWakeUpTime.minute),
+          TimeOfDay(
+              hour: generalSleepTime.hour,
+              minute: generalSleepTime.minute))
+          .hour
+      ..diffMin = timeDiff(
+          TimeOfDay(
+              hour: generalWakeUpTime.hour,
+              minute: generalWakeUpTime.minute),
+          TimeOfDay(
+              hour: generalSleepTime.hour,
+              minute: generalSleepTime.minute))
+          .minute;
+
+    if (box.containsKey(key)) {
+      print("present");
+
+      SleepScheduleData? tempData = box.get(key);
+
+      if (tempData!.dateTime.isAfter(DateTime.now())) {
+        box.put(key, scheduleData);
+      } else {
+        print("this is before today's data");
+      }
+    } else {
+      box.put(key, scheduleData);
+
+      print("new entry added");
+    }
+    // getTimings();
+
+  }
   void getWakeUpTime()async{
 
     TimeOfDay? newTime=await showGeneralDialog(
@@ -135,6 +205,7 @@ class _TimeScreenState extends State<TimeScreen> {
     }
 
     getSleepTime();
+
     addTimeToDB('wakeUpHour', wakeUpTime.hour);
     addTimeToDB('wakeUpMinute', wakeUpTime.minute);
     // getSleepTime();
@@ -164,12 +235,13 @@ class _TimeScreenState extends State<TimeScreen> {
       setState(() {
         sleepTime=newTime;
       });
+      print(sleepTime);
     }
-
-    addFirstEntry();
-
     addTimeToDB('sleepHour', sleepTime.hour);
     addTimeToDB('sleepMinute', sleepTime.minute);
+    addFirstEntry();
+
+
 
   }
 

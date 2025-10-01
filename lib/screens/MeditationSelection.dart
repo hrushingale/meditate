@@ -10,15 +10,17 @@ import 'package:meditation/screens/PreSelectMeditationScreen.dart';
 
 import '../main.dart';
 
-class OneOffMeditation extends StatefulWidget {
+class MeditationSelection extends StatefulWidget {
 
-  const OneOffMeditation({Key? key}) : super(key: key);
+  String type;
+
+  MeditationSelection({Key? key,required this.type}) : super(key: key);
 
   @override
-  _OneOffMeditationState createState() => _OneOffMeditationState();
+  _MeditationSelectionState createState() => _MeditationSelectionState();
 }
 
-class _OneOffMeditationState extends State<OneOffMeditation> {
+class _MeditationSelectionState extends State<MeditationSelection> {
 
 
 
@@ -68,7 +70,7 @@ class _OneOffMeditationState extends State<OneOffMeditation> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "One off meditation",
+              (widget.type=="one-off")?"One off meditation":"Meditation habit",
                 style: GoogleFonts.inter(
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
@@ -95,13 +97,16 @@ class _OneOffMeditationState extends State<OneOffMeditation> {
 
 
                         print("tapped");
-                        return Wrap(children: [
+                        return Wrap(
+                            children: [
                           MeditationHabitScreen(
                             durationStream: durationController.stream,
                             dayCards: dayCards,
                             editFlag: false,
-                            oneOff: true,
-                          )]);
+                            oneOff: (widget.type=="one-off")?true:false,
+                          )
+                        ]
+                        );
                       });
 
                 },
@@ -123,7 +128,9 @@ class _OneOffMeditationState extends State<OneOffMeditation> {
               GestureDetector(
                 onTap: (){
 
-                  Navigator.pushNamed(context, PreSelectMeditationScreen.route);
+                  Navigator.push(context, MaterialPageRoute(builder: (context)=>PreSelectMeditationScreen(type: widget.type,)));
+
+                  // Navigator.pushNamed(context, PreSelectMeditationScreen.route);
 
                 },
                 child: Column(

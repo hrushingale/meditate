@@ -13,7 +13,7 @@ class RepeatsWidget extends StatefulWidget {
 }
 
 class _RepeatsWidgetState extends State<RepeatsWidget> {
-  List<int> radioButtons=[0,1];
+
   int selected=0;
 
   @override
@@ -31,19 +31,21 @@ class _RepeatsWidgetState extends State<RepeatsWidget> {
     setState(() {
       selected=value;
     });
+    print(selected);
 
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 30.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
 
-          repeatsElement('Daily',radioButtons[0]),
-          repeatsElement('Weekly',radioButtons[1]),
+          repeatsElement('Daily',0),
+          repeatsElement('Weekly',1),
+          repeatsElement('Monthly',2),
         ],
       ),
     );
@@ -51,31 +53,59 @@ class _RepeatsWidgetState extends State<RepeatsWidget> {
 
 
   Widget repeatsElement(String text,int value){
-    return ListTile(
-      visualDensity: VisualDensity(horizontal: 0, vertical: -4),
 
-      title: Text(
-        text,
-        style: GoogleFonts.inter(
+    return GestureDetector(
+      onTap: (){
+        setPlan(value);
+        planController.add(value);
+      },
+      child: Container(
+        width: MediaQuery.of(context).size.width*0.25,
+        height: 40,
+
+        decoration: BoxDecoration(
+          color: (selected==value)?HexColor("#DF8D2E"):HexColor("#4F4F4F"),
+          borderRadius: BorderRadius.circular(10)
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          text,
+          style: GoogleFonts.inter(
+            fontWeight: FontWeight.bold,
             fontSize: 14,
             color: HexColor("#DADADA")
-        ),),
-      leading: Radio(
-        value: value,
-        groupValue: selected,
-        activeColor: HexColor("#DADADA"),
+          ),
 
-        onChanged: (int? value) {
-          setState(() {
-            selected = value!;
-            print(selected);
 
-          });
+        ),
 
-          planController.add(selected);
-        },
       ),
     );
+    // return ListTile(
+    //   visualDensity: VisualDensity(horizontal: 0, vertical: -4),
+    //
+    //   title: Text(
+    //     text,
+    //     style: GoogleFonts.inter(
+    //         fontSize: 14,
+    //         color: HexColor("#DADADA")
+    //     ),),
+    //   leading: Radio(
+    //     value: value,
+    //     groupValue: selected,
+    //     activeColor: HexColor("#DADADA"),
+    //
+    //     onChanged: (int? value) {
+    //       setState(() {
+    //         selected = value!;
+    //         print(selected);
+    //
+    //       });
+    //
+    //       planController.add(selected);
+    //     },
+    //   ),
+    // );
 
   }
 }

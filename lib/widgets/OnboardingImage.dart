@@ -17,8 +17,7 @@ class OnboardingImage extends StatelessWidget {
       children: [
         Container(
           color: HexColor("#191927"),
-          margin: EdgeInsets.only(top: 50),
-          child: Align(alignment:Alignment.topCenter,child: SvgPicture.asset(url),),
+          child: SvgPicture.asset(url,width: MediaQuery.of(context).size.width*0.75,),
 
         ),
 

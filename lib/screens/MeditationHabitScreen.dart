@@ -7,6 +7,7 @@ import 'package:hive/hive.dart';
 import 'package:meditation/BottomNav.dart';
 import 'package:meditation/main.dart';
 import 'package:meditation/screens/PreSelectMeditationScreen.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 import '../model/Boxes.dart';
 import '../model/DayCards.dart';
@@ -97,12 +98,23 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
 
   }
 
+  TimeOfDay? todaySleep,todayWakeUp;
 
+  void getTime(){
+    final box=Boxes.getSleepSchedule();
+    final element=box.values.singleWhere((element) => isSameDay(element.dateTime, DateTime.now()));
+    todaySleep=TimeOfDay(hour: element.sleepHour, minute: element.sleepMin);
+    todayWakeUp=TimeOfDay(hour: element.wakeUpHour, minute: element.wakeUpMin);
+    print("today sleep:"+todaySleep.toString());
+    print("today sleep:"+todayWakeUp.toString());
+
+  }
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    getTime();
     widget.durationStream.listen((event) {
 
         setDuration(event);
@@ -116,7 +128,7 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
       duration.text=widget.dayCards.time.toString()+" mins";
       durationValue=widget.dayCards.time;
       notes.text=widget.dayCards.notes;
-      selectedTime=TimeOfDay(hour: widget.dayCards.hour, minute: widget.dayCards.minutes);
+      selectedTime=TimeOfDay.now();
 
 
     });
@@ -229,9 +241,9 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
             SizedBox(height: 10,),
 
             Row(
+
               children: [
-                Container(
-                  width: MediaQuery.of(context).size.width*0.35,
+                Expanded(
                   child: TextField(
                     controller: time,
                     cursorColor: HexColor("#DADADA"),
@@ -240,25 +252,43 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
                     ),
 
                     onTap: ()async{
-                      selectedTime = (await showTimePicker(
+                      TimeOfDay? newTime = (
+                          await showTimePicker(
                           context: context,
                           initialTime: TimeOfDay.now(),
-                          builder: (context,child){
-                            return Theme(
-                              data: ThemeData.dark().copyWith(
-                                colorScheme: ColorScheme.dark(
-                                  primary: HexColor("#478FE3"),
-                                ),
-                                // button colors
-                                buttonTheme: ButtonThemeData(
-                                    colorScheme: ColorScheme.dark()
-                                ),
-                              ),
-                              child: child!,
-                            );
-                          }
-                      ))!;
-                      print(selectedTime);
+
+                      )
+
+                      );
+
+                      if(newTime!=null){
+                        DateTime today=DateTime.now();
+                        DateTime wakeUp=DateTime(today.year,today.month,today.day,todayWakeUp!.hour,todayWakeUp!.minute);
+                        DateTime sleep=DateTime(today.year,today.month,today.day,todaySleep!.hour,todaySleep!.minute);
+                        DateTime newTimeDate=DateTime(today.year,today.month,today.day,newTime!.hour,newTime!.minute);
+                        if(newTimeDate.isBefore(sleep)&&newTimeDate.isAfter(wakeUp)){
+
+                          selectedTime=newTime;
+
+                          print(selectedTime);
+                        }
+                        else{
+                          Fluttertoast.showToast(
+                              msg: "Time has to be between sleep and wakeup time!",
+                              toastLength: Toast.LENGTH_LONG,
+                              gravity: ToastGravity.BOTTOM,
+                              timeInSecForIosWeb: 1,
+                              backgroundColor: Colors.black12,
+                              textColor: HexColor("#DADADA"),
+                              fontSize: 16.0
+                          );
+                        }
+
+                      }
+                      else{
+                        print("null Time");
+                      }
+
                       setState(() {
 
                         final localizations = MaterialLocalizations.of(context);
@@ -305,8 +335,9 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
 
                   ),
                 ),
-                SizedBox(width: 20,),
-                Expanded(
+                SizedBox(width:10,),
+                Container(
+                  width: MediaQuery.of(context).size.width*0.4,
                   child: TextField(
                     controller: duration,
                     cursorColor: HexColor("#DADADA"),
@@ -417,6 +448,7 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
                     });
                   Navigator.pop(context);
                   Navigator.pop(context);
+                    dateController.add(DateTime.now());
 
 
 
@@ -441,12 +473,39 @@ class _MeditationHabitScreenState extends State<MeditationHabitScreen> {
                     setState(() {
                       addToDB();
                     });
-                    Navigator.push(context,MaterialPageRoute(
-                        builder: (context)=>MeditationMoreOptionsScreen(planStream: planController.stream,dayCards: widget.dayCards,
-                          weeklyStream: weeklyListController.stream, endDateStream: endDateController.stream, title: habitName.text, occurrenceStream: occurrenceController.stream,
-                          endsStream: endsController.stream,
-                        )));
+                    Navigator.pop(context);
+
+                    showModalBottomSheet<dynamic>(
+                        backgroundColor: Colors.transparent,
+
+
+                        isScrollControlled: true,
+
+                        context: context,
+                        builder: (context)=>Wrap(
+                          children: [
+                            MeditationMoreOptionsScreen(
+                              planStream: planController.stream,
+
+
+                              dayCards: widget.dayCards,
+                            weeklyStream: weeklyListController.stream, endDateStream: endDateController.stream, title: habitName.text, occurrenceStream: occurrenceController.stream,
+                            endsStream: endsController.stream,
+                          )
+                          ],
+                        )
+
+                    );
+
+                    // Navigator.push(context,MaterialPageRoute(
+                    //     builder: (context)=>MeditationMoreOptionsScreen(planStream: planController.stream,dayCards: widget.dayCards,
+                    //       weeklyStream: weeklyListController.stream, endDateStream: endDateController.stream, title: habitName.text, occurrenceStream: occurrenceController.stream,
+                    //       endsStream: endsController.stream,
+                    //     )));
                   }
+
+
+                  dateController.add(DateTime.now());
 
 
 
